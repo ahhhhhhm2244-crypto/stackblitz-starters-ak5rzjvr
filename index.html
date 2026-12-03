@@ -336,86 +336,75 @@
 </section>
 
 
-    <!-- حركة المخزون -->
-    <section class="app-page" id="movementPage" hidden>
-      <div class="page-heading">
-        <h1>🔄 حركة المخزون</h1>
-        <p>التحويلات الواردة والصادرة بين المستودع والفروع</p>
+    
+<!-- حركة المخزون -->
+<section class="app-page" id="movementPage" hidden>
+  <div class="page-heading">
+    <h1>🔄 حركة المخزون</h1>
+    <p>التحويلات الواردة والصادرة بين المستودع والفروع</p>
+  </div>
+
+  <section class="panel transfer-panel">
+    <h2>تسجيل تحويل مخزني</h2>
+    <p>التحويل متاح بين المستودع وجميع الفروع، وبين الفروع أيضًا</p>
+
+    <form id="transferForm">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="transferFrom">الموقع المرسل</label>
+          <select id="transferFrom" required>
+            <option value="">اختر الموقع المرسل</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="transferTo">الموقع المستلم</label>
+          <select id="transferTo" required>
+            <option value="">اختر الموقع المستلم</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="transferProduct">كود أو باركود الصنف</label>
+          <input
+            id="transferProduct"
+            type="text"
+            placeholder="أدخل كود الصنف أو الباركود"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="transferQuantity">الكمية المحولة</label>
+          <input
+            id="transferQuantity"
+            type="number"
+            min="0.001"
+            step="0.001"
+            placeholder="أدخل الكمية"
+            required
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="transferNotes">ملاحظات</label>
+          <textarea
+            id="transferNotes"
+            placeholder="ملاحظات التحويل (اختياري)"
+          ></textarea>
+        </div>
+
       </div>
 
-      <section class="panel transfer-panel">
-        <h2>تحويل بضاعة من المستودع للفروع</h2>
-        <p>تسجيل تحويل مخزني من المستودع الرئيسي إلى أحد الفروع السبعة</p>
+      <button type="submit" class="transfer-button">
+        اعتماد التحويل
+      </button>
 
-        <form id="transferForm">
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>المستودع المصدر</label>
-              <input type="text" value="المستودع الرئيسي" disabled />
-            </div>
-
-            <div class="form-group">
-              <label for="transferBranch">الفرع المستلم</label>
-              <select id="transferBranch" required>
-                <option value="">اختر الفرع</option>
-                <option>المدينة</option>
-                <option>القافلة</option>
-                <option>الأربعين</option>
-                <option>رغد</option>
-                <option>الهيئة</option>
-                <option>أملج</option>
-                <option>الوجه</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="transferProduct">كود أو باركود الصنف</label>
-              <input id="transferProduct" type="text"
-                placeholder="أدخل كود الصنف أو الباركود" required />
-            </div>
-
-            <div class="form-group">
-              <label for="transferQuantity">الكمية المحولة</label>
-              <input id="transferQuantity" type="number"
-                min="0.001" step="any" placeholder="أدخل الكمية" required />
-            </div>
-
-            <div class="form-group full-width">
-              <label for="transferNotes">ملاحظات</label>
-              <textarea id="transferNotes"
-                placeholder="ملاحظات التحويل (اختياري)"></textarea>
-            </div>
-
-          </div>
-
-          <button type="submit" class="transfer-button">اعتماد التحويل</button>
-          <p id="transferMessage" role="status"></p>
-        </form>
-      </section>
-    </section>
-
-    <!-- المبيعات -->
-    <section class="app-page" id="salesPage" hidden>
-      <div class="page-heading">
-        <h1>🛒 المبيعات</h1>
-      </div>
-      <section class="panel">
-        <h2>إدارة المبيعات</h2>
-        <p>سيتم هنا تسجيل المبيعات وربطها بأرصدة الفروع.</p>
-      </section>
-    </section>
-
-    <!-- الجرد بالباركود -->
-    <section class="app-page" id="countPage" hidden>
-      <div class="page-heading">
-        <h1>📷 الجرد بالباركود</h1>
-      </div>
-      <section class="panel">
-        <h2>بدء عملية جرد</h2>
-        <p>سيتم هنا تشغيل الكاميرا وقراءة باركود الأصناف ومقارنة الكميات.</p>
-      </section>
-    </section>
+      <p id="transferMessage" role="status"></p>
+    </form>
+  </section>
+</section>
 
     <!-- التقارير -->
     <section class="app-page" id="reportsPage" hidden>
