@@ -1,5 +1,6 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { Html5Qrcode } from 'https://esm.sh/html5-qrcode@2.3.8';
 
 const SUPABASE_URL = 'https://qiedgoxfzwnxqeaawjny.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ga-MJXe-NKojk0OtEK8cnw_-MXnkDCp';
@@ -448,3 +449,57 @@ if (!isRecovery) {
   }
 }
 
+// قارئ باركود الأصناف
+let productBarcodeScanner = null;
+
+const scanProductBarcodeButton =
+  document.getElementById('scanProductBarcode');
+
+const stopProductBarcodeScannerButton =
+  document.getElementById('stopProductBarcodeScanner');
+
+const productBarcodeScannerBox =
+  document.getElementById('productBarcodeScanner');
+
+if (scanProductBarcodeButton) {
+  scanProductBarcodeButton.addEventListener('click', async function () {
+    productBarcodeScannerBox.hidden = false;
+
+    productBarcodeScanner = new Html5Qrcode('productBarcodeVideo');
+
+    try {
+      await productBarcodeScanner.start(
+        { facingMode: 'environment' },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 150 },
+        },
+        async function (decodedText) {
+          document.getElementById('productBarcode').value = decodedText;
+
+          await productBarcodeScanner.stop();
+          productBarcodeScanner.clear();
+
+          productBarcodeScanner = null;
+          productBarcodeScannerBox.hidden = true;
+        }
+      );
+    } catch (error) {
+      alert('تعذر تشغيل الكاميرا. تأكد من السماح باستخدام الكاميرا.');
+      productBarcodeScannerBox.hidden = true;
+      productBarcodeScanner = null;
+    }
+  });
+}
+
+if (stopProductBarcodeScannerButton) {
+  stopProductBarcodeScannerButton.addEventListener('click', async function () {
+    if (productBarcodeScanner) {
+      await productBarcodeScanner.stop();
+      productBarcodeScanner.clear();
+      productBarcodeScanner = null;
+    }
+
+    productBarcodeScannerBox.hidden = true;
+  });
+}
