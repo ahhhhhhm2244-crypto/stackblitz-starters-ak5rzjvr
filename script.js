@@ -18,13 +18,23 @@ async function loadTransferBranches() {
     .eq('active', true)
     .order('id');
 
-  console.log('الفروع المحملة:', data);
-  console.log('خطأ التحميل:', error);
-
   if (error) {
-    transferMessage.textContent = error.message;
+    transferMessage.textContent = 'تعذر تحميل المواقع: ' + error.message;
+    transferMessage.style.color = '#c0392b';
     return;
   }
+
+  [transferFrom, transferTo].forEach(function (select) {
+    select.innerHTML = '<option value="">اختر الموقع</option>';
+
+    (data || []).forEach(function (branch) {
+      const option = document.createElement('option');
+      option.value = branch.id;
+      option.textContent = branch.name;
+      select.appendChild(option);
+    });
+  });
+}
 
   [transferFrom, transferTo].forEach(function (select) {
     select.innerHTML = '<option value="">اختر الموقع</option>';
