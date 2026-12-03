@@ -503,3 +503,262 @@ if (stopProductBarcodeScannerButton) {
     productBarcodeScannerBox.hidden = true;
   });
 }
+
+// ================================
+// إدارة الأرصدة الافتتاحية
+// ================================
+
+const openingBalanceForm = document.getElementById('openingBalanceForm');
+const balanceBranch = document.getElementById('balanceBranch');
+const balanceProduct = document.getElementById('balanceProduct');
+const balanceProductsList = document.getElementById('balanceProductsList');
+const balanceUnit = document.getElementById('balanceUnit');
+const balanceQuantity = document.getElementById('balanceQuantity');
+const balanceDate = document.getElementById('balanceDate');
+const balanceNotes = document.getElementById('balanceNotes');
+const balanceMessage = document.getElementById('balanceMessage');
+const balanceFilterBranch = document.getElementById('balanceFilterBranch');
+const openingBalancesContent = document.getElementById('openingBalancesContent');
+
+let balanceBranches = [];
+let balanceProducts = [];
+let selectedBalanceProduct = null;
+
+// تحميل الفروع والمستودع
+async function loadBalanceBranches() {
+  const { data, error } = await supabase
+    .from('branches')
+    .select('id, name, type')
+    .eq('active', true)
+    .order('id');
+
+  if (error) {
+    balanceBranch.innerHTML = '<option value="">تعذر تحميل المواقع</option>';
+    balanceMessage.textContent = error.message;
+    return;
+  }
+
+  balanceBranches = data || [];
+
+  balanceBranch.innerHTML = '<option value="">اختر المستودع أو الفرع</option>';
+  balanceFilterBranch.innerHTML = '<option value="">كل المواقع</option>';
+
+  balanceBranches.forEach(function (branch) {
+    const option = document.createElement('option');
+    option.value = branch.id;
+    option.textContent = branch.name;
+    balanceBranch.appendChild(option);
+
+    const filterOption = document.createElement('option');
+    filterOption.value = branch.id;
+    filterOption.textContent = branch.name;
+    balanceFilterBranch.appendChild(filterOption);
+  });
+}
+
+// تحميل الأصناف للاختيار
+async function loadBalanceProducts() {
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, code, barcode, name, base_unit, active')
+    .eq('active', true)
+    .order('name');
+
+  if (error) {
+    balanceMessage.textContent = 'تعذر تحميل الأصناف: ' + error.message;
+    return;
+  }
+
+  balanceProducts = data || [];
+  balanceProductsList.replaceChildren();
+
+  balanceProducts.forEach(function (product) {
+    const option = document.createElement('option');
+    option.value = product.name + ' | ' + product.code;
+    option.label = product.barcode || '';
+    balanceProductsList.appendChild(option);
+  });
+}
+
+// تحديد الصنف المختار
+balanceProduct.addEventListener('input', function () {
+  const value = balanceProduct.value.trim();
+
+  selectedBalanceProduct = balanceProducts.find(function (product) {
+    return value === product.name + ' | ' + product.code ||
+      value === product.name ||
+      value === product.code ||
+      value === product.barcode;
+  }) || null;
+
+  balanceUnit.value = selectedBalanceProduct
+    ? selectedBalanceProduct.base_unit
+    : '';
+});
+
+// حفظ الرصيد الافتتاحي
+openingBalanceForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+
+  const branchId = Number(balanceBranch.value);
+  const product = selectedBalanceProduct;
+  const quantity = Number(balanceQuantity.value);
+  const date = balanceDate.value;
+
+  if (!branchId || !product) {
+    balanceMessage.textContent = 'اختر الموقع والصنف بشكل صحيح.';
+    balanceMessage.style.color = '#c0392b';
+    return;
+  }
+
+  if (!Number.isFinite(quantity) || quantity < 0) {
+    balanceMessage.textContent = 'أدخل كمية صحيحة.';
+    balanceMessage.style.color = '#c0392b';
+    return;
+  }
+
+  if (!date) {
+    balanceMessage.textContent = 'حدد تاريخ الرصيد.';
+    balanceMessage.style.color = '#c0392b';
+    return;
+  }
+
+  balanceMessage.textContent = 'جاري حفظ الرصيد...';
+  balanceMessage.style.color = '#245b45';
+
+  const { error } = await supabase
+    .from('opening_balances')
+    .upsert(
+      {
+        branch_id: branchId,
+        product_id: product.id,
+        quantity: quantity,
+        balance_date: date,
+        notes: balanceNotes.value.trim() || null
+      },
+      {
+        onConflict: 'branch_id,product_id'
+      }
+    );
+
+  if (error) {
+    balanceMessage.textContent = 'تعذر حفظ الرصيد: ' + error.message;
+    balanceMessage.style.color = '#c0392b';
+    return;
+  }
+
+  balanceMessage.textContent = 'تم حفظ الرصيد الافتتاحي بنجاح.';
+  balanceMessage.style.color = '#245b45';
+
+  openingBalanceForm.reset();
+  balanceUnit.value = '';
+  selectedBalanceProduct = null;
+
+  await loadOpeningBalances();
+});
+
+// عرض الأرصدة المسجلة
+async function loadOpeningBalances() {
+  openingBalancesContent.textContent = 'جاري تحميل الأرصدة...';
+
+  let query = supabase
+    .from('opening_balances')
+    .select(`
+      id,
+      branch_id,
+      product_id,
+      quantity,
+      balance_date,
+      notes,
+      branches(name),
+      products(name, code, base_unit)
+    `)
+    .order('balance_date', { ascending: false });
+
+  if (balanceFilterBranch.value) {
+    query = query.eq('branch_id', Number(balanceFilterBranch.value));
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    openingBalancesContent.textContent =
+      'تعذر تحميل الأرصدة: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    openingBalancesContent.textContent = 'لا توجد أرصدة مسجلة حتى الآن.';
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.className = 'products-table';
+
+  const headers = [
+    'الموقع',
+    'اسم الصنف',
+    'كود الصنف',
+    'الكمية',
+    'الوحدة',
+    'التاريخ',
+    'ملاحظات'
+  ];
+
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+
+  headers.forEach(function (header) {
+    const th = document.createElement('th');
+    th.textContent = header;
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+
+  data.forEach(function (item) {
+    const row = document.createElement('tr');
+
+    [
+      item.branches?.name || '-',
+      item.products?.name || '-',
+      item.products?.code || '-',
+      item.quantity,
+      item.products?.base_unit || '-',
+      item.balance_date,
+      item.notes || '-'
+    ].forEach(function (value) {
+      const td = document.createElement('td');
+      td.textContent = value;
+      row.appendChild(td);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  table.appendChild(tbody);
+  openingBalancesContent.replaceChildren(table);
+}
+
+// تغيير فلتر الموقع
+balanceFilterBranch.addEventListener('change', loadOpeningBalances);
+
+// تاريخ اليوم افتراضيًا
+balanceDate.value = new Date().toLocaleDateString('en-CA');
+
+// تحميل بيانات الصفحة
+async function initializeOpeningBalances() {
+  await loadBalanceBranches();
+  await loadBalanceProducts();
+  await loadOpeningBalances();
+}
+
+// تجهيز الصفحة عند فتحها
+pageLinks.forEach(function (link) {
+  if (link.dataset.page === 'balancesPage') {
+    link.addEventListener('click', initializeOpeningBalances);
+  }
+});
