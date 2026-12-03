@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام جرد التمور كارفود</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon">🌴</span>
+    <div>
+      <h2>نظام جرد التمور كارفود</h2>
+      <small>إدارة المخزون والفروع By(dr/Ahmed)</small>
+    </div>
+  </div>
+  <div class="user-info">لوحة الإدارة</div>
+</header>
+
+<section id="loginSection" class="panel"
+  style="max-width:450px;margin:40px auto;padding:25px;">
+  <h2>تسجيل دخول كارفود</h2>
+  <form id="loginForm">
+    <div class="form-group">
+      <label for="loginEmail">البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" required
+        placeholder="أدخل البريد الإلكتروني">
+    </div>
+    <div class="form-group">
+      <label for="loginPassword">كلمة المرور</label>
+      <input id="loginPassword" type="password" required
+        placeholder="أدخل كلمة المرور">
+    </div>
+    <button type="submit" class="transfer-button">تسجيل الدخول</button>
+    <p id="loginMessage" role="status"></p>
+  </form>
+</section>
+
+<section id="resetPasswordSection" class="panel"
+  style="display:none;max-width:450px;margin:40px auto;padding:25px;">
+  <h2>تعيين كلمة مرور جديدة</h2>
+  <form id="resetPasswordForm">
+    <div class="form-group">
+      <label for="newPassword">كلمة المرور الجديدة</label>
+      <input id="newPassword" type="password" minlength="8" required
+        placeholder="أدخل كلمة المرور الجديدة">
+    </div>
+    <button type="submit" class="transfer-button">حفظ كلمة المرور</button>
+    <p id="resetPasswordMessage" role="status"></p>
+  </form>
+</section>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h3>القائمة الرئيسية</h3>
+    <a class="active" href="#" data-page="homePage">🏠 الرئيسية</a>
+    <a href="#" data-page="productsPage">📦 الأصناف</a>
+    <a href="#" data-page="branchesPage">🏬 الفروع</a>
+    <a href="#" data-page="balancesPage">📥 الأرصدة الافتتاحية</a>
+    <a href="#" data-page="movementPage">🔄 حركة المخزون</a>
+    <a href="#" data-page="salesPage">🛒 المبيعات</a>
+    <a href="#" data-page="countPage">📷 الجرد بالباركود</a>
+    <a href="#" data-page="reportsPage">📊 التقارير</a>
+  </aside>
+
+  <main class="content">
+
+    <!-- الرئيسية -->
+    <section class="app-page" id="homePage">
+      <div class="page-heading">
+        <div>
+          <h1>لوحة التحكم</h1>
+          <p>مرحباً بك في نظام إدارة وجرد التمور</p>
+        </div>
+        <span class="status">النظام جاهز</span>
+      </div>
+
+      <section class="stats">
+        <div class="stat-card">
+          <span>📦</span>
+          <p>إجمالي الأصناف</p>
+          <h2>0</h2>
+        </div>
+        <div class="stat-card">
+          <span>🏬</span>
+          <p>عدد الفروع</p>
+          <h2>8</h2>
+        </div>
+        <div class="stat-card">
+          <span>🛒</span>
+          <p>مبيعات اليوم</p>
+          <h2>0</h2>
+        </div>
+        <div class="stat-card">
+          <span>⚠️</span>
+          <p>أصناف منخفضة</p>
+          <h2>0</h2>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>فروع المنشأة</h2>
+        <div class="branches">
+          <div>المدينة</div>
+          <div>المستودع</div>
+          <div>القافلة</div>
+          <div>الأربعين</div>
+          <div>رغد</div>
+          <div>الهيئة</div>
+          <div>أملج</div>
+          <div>الوجه</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>الوصول السريع</h2>
+        <div class="quick-actions">
+          <button type="button" data-go-page="productsPage">＋ إضافة صنف</button>
+          <button type="button" data-go-page="countPage">📷 بدء الجرد</button>
+          <button type="button" data-go-page="movementPage">🔄 حركة مخزون</button>
+          <button type="button" data-go-page="reportsPage">📊 التقارير</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- الأصناف -->
+    <section class="app-page" id="productsPage" hidden>
+      <div class="page-heading">
+        <div>
+          <h1>📦 إدارة الأصناف</h1>
+          <p>إضافة وعرض وتعديل أصناف التمور</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>الأصناف المسجلة</h2>
+
+        <div class="form-group">
+          <label for="productSearch">بحث عن صنف</label>
+          <input
+            type="search"
+            id="productSearch"
+            placeholder="ابحث بالاسم أو كود الصنف أو الباركود"
+          />
+        </div>
+
+        <button type="button" class="transfer-button" id="addProductButton">
+          ＋ إضافة صنف جديد
+        </button>
+
+        <form id="productForm" hidden>
+          <h3 id="productFormTitle">إضافة صنف جديد</h3>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="productCode">كود الصنف</label>
+              <input id="productCode" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label for="productBarcode">الباركود</label>
+              <input id="productBarcode" type="text" />
+            </div>
+
+            <div class="form-group">
+              <label for="productName">اسم الصنف</label>
+              <input id="productName" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label for="productCategory">التصنيف</label>
+              <input id="productCategory" type="text" />
+            </div>
+
+            <div class="form-group">
+              <label for="productUnit">الوحدة الأساسية</label>
+              <input id="productUnit" type="text" required
+                placeholder="كيلو، كرتون، حبة..." />
+            </div>
+
+            <div class="form-group">
+              <label for="productCost">تكلفة الوحدة</label>
+              <input id="productCost" type="number" min="0"
+                step="any" value="0" required />
+            </div>
+
+            <div class="form-group">
+              <label for="productPrice">سعر البيع</label>
+              <input id="productPrice" type="number" min="0"
+                step="any" value="0" required />
+            </div>
+
+            <div class="form-group">
+              <label for="productReorder">حد إعادة الطلب</label>
+              <input id="productReorder" type="number" min="0"
+                step="any" value="0" required />
+            </div>
+          </div>
+
+          <button type="submit" class="transfer-button">حفظ الصنف</button>
+          <button type="button" id="cancelProductButton">إلغاء</button>
+
+          <p id="productMessage" role="status"></p>
+        </form>
+
+        <div id="productsContent">
+          <p>جاري تجهيز قائمة الأصناف...</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- الفروع -->
+    <section class="app-page" id="branchesPage" hidden>
+      <div class="page-heading">
+        <h1>🏬 إدارة الفروع</h1>
+      </div>
+      <section class="panel">
+        <h2>فروع المنشأة</h2>
+        <div class="branches">
+          <div>المستودع</div>
+          <div>المدينة</div>
+          <div>القافلة</div>
+          <div>الأربعين</div>
+          <div>رغد</div>
+          <div>الهيئة</div>
+          <div>أملج</div>
+          <div>الوجه</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- الأرصدة الافتتاحية -->
+    <section class="app-page" id="balancesPage" hidden>
+      <div class="page-heading">
+        <h1>📥 الأرصدة الافتتاحية</h1>
+      </div>
+      <section class="panel">
+        <h2>تسجيل رصيد أول المدة</h2>
+        <p>سيتم هنا تسجيل رصيد كل صنف في المستودع والفروع عند بداية التشغيل.</p>
+      </section>
+    </section>
+
+    <!-- حركة المخزون -->
+    <section class="app-page" id="movementPage" hidden>
+      <div class="page-heading">
+        <h1>🔄 حركة المخزون</h1>
+        <p>التحويلات الواردة والصادرة بين المستودع والفروع</p>
+      </div>
+
+      <section class="panel transfer-panel">
+        <h2>تحويل بضاعة من المستودع للفروع</h2>
+        <p>تسجيل تحويل مخزني من المستودع الرئيسي إلى أحد الفروع السبعة</p>
+
+        <form id="transferForm">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>المستودع المصدر</label>
+              <input type="text" value="المستودع الرئيسي" disabled />
+            </div>
+
+            <div class="form-group">
+              <label for="transferBranch">الفرع المستلم</label>
+              <select id="transferBranch" required>
+                <option value="">اختر الفرع</option>
+                <option>المدينة</option>
+                <option>القافلة</option>
+                <option>الأربعين</option>
+                <option>رغد</option>
+                <option>الهيئة</option>
+                <option>أملج</option>
+                <option>الوجه</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="transferProduct">كود أو باركود الصنف</label>
+              <input id="transferProduct" type="text"
+                placeholder="أدخل كود الصنف أو الباركود" required />
+            </div>
+
+            <div class="form-group">
+              <label for="transferQuantity">الكمية المحولة</label>
+              <input id="transferQuantity" type="number"
+                min="0.001" step="any" placeholder="أدخل الكمية" required />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="transferNotes">ملاحظات</label>
+              <textarea id="transferNotes"
+                placeholder="ملاحظات التحويل (اختياري)"></textarea>
+            </div>
+
+          </div>
+
+          <button type="submit" class="transfer-button">اعتماد التحويل</button>
+          <p id="transferMessage" role="status"></p>
+        </form>
+      </section>
+    </section>
+
+    <!-- المبيعات -->
+    <section class="app-page" id="salesPage" hidden>
+      <div class="page-heading">
+        <h1>🛒 المبيعات</h1>
+      </div>
+      <section class="panel">
+        <h2>إدارة المبيعات</h2>
+        <p>سيتم هنا تسجيل المبيعات وربطها بأرصدة الفروع.</p>
+      </section>
+    </section>
+
+    <!-- الجرد بالباركود -->
+    <section class="app-page" id="countPage" hidden>
+      <div class="page-heading">
+        <h1>📷 الجرد بالباركود</h1>
+      </div>
+      <section class="panel">
+        <h2>بدء عملية جرد</h2>
+        <p>سيتم هنا تشغيل الكاميرا وقراءة باركود الأصناف ومقارنة الكميات.</p>
+      </section>
+    </section>
+
+    <!-- التقارير -->
+    <section class="app-page" id="reportsPage" hidden>
+      <div class="page-heading">
+        <h1>📊 التقارير</h1>
+      </div>
+      <section class="panel">
+        <h2>تقارير المخزون والفروع</h2>
+        <p>سيتم هنا عرض تقارير أرصدة الأصناف والتحويلات والمبيعات.</p>
+      </section>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
+
