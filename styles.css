@@ -182,7 +182,7 @@ body {
   gap: 13px;
 }
 
-.branches div {
+.branches > div {
   background: var(--green-light);
   color: var(--green);
   padding: 18px 10px;
@@ -381,3 +381,392 @@ body {
     width: 100%;
   }
 }
+
+/* ================================
+   تفاصيل أرصدة الفروع والمستودعات
+================================ */
+
+.branch-stock-details {
+  background: #ffffff;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+
+.branch-stock-details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: #e9f2ec;
+  color: #245b45;
+  cursor: pointer;
+  list-style: none;
+}
+
+.branch-stock-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.branch-stock-details summary strong {
+  font-size: 16px;
+}
+
+.branch-stock-details summary span {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.branch-stock-details[open] summary {
+  border-bottom: 1px solid #dce9df;
+}
+
+.branch-stock-details p {
+  padding: 15px;
+  color: #829087;
+}
+
+.branch-stock-details table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  text-align: right;
+}
+
+.branch-stock-details th,
+.branch-stock-details td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e9ede8;
+  font-size: 13px;
+}
+
+.branch-stock-details th {
+  background: #f5f6f2;
+  color: #245b45;
+  font-weight: bold;
+}
+
+.branch-stock-details tbody tr:hover {
+  background: #f5f9f5;
+}
+
+.branch-stock-details tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (max-width: 600px) {
+  .branch-stock-details summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .branch-stock-details table {
+    min-width: 600px;
+  }
+
+  .branch-stock-details {
+    overflow-x: auto;
+  }
+}
+
+/* ================================
+   تنسيق سجل استيراد المبيعات
+================================ */
+
+#salesHistory {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 15px;
+  border: 1px solid #e1e9e2;
+  border-radius: 10px;
+}
+
+#salesHistory table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: center;
+  background: #fff;
+}
+
+#salesHistory th {
+  background: #245b45;
+  color: #fff;
+  padding: 15px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#salesHistory td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e9ede8;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#salesHistory tbody tr:nth-child(even) {
+  background: #f5f8f5;
+}
+
+#salesHistory tbody tr:hover {
+  background: #e9f2ec;
+}
+
+#salesHistory tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#salesHistory th,
+#salesHistory td {
+  border-left: 1px solid #e9ede8;
+}
+
+#salesHistory th:last-child,
+#salesHistory td:last-child {
+  border-left: none;
+}
+
+#salesHistory td:nth-child(4) {
+  text-align: right;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  #salesHistory table {
+    min-width: 1050px;
+  }
+}
+
+/* ================================
+   تنسيق جدول مراجعة الجرد
+================================ */
+
+table:has(#stocktakesHistory) { min-width: 850px; }
+
+#stocktakesHistory th,
+#stocktakesHistory td {
+  padding: 14px 12px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid #e5eae6;
+  white-space: nowrap;
+}
+
+#stocktakesHistory th {
+  background: #245b45;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+#stocktakesHistory tr:nth-child(even) {
+  background: #f7faf7;
+}
+
+#stocktakesHistory tr:hover {
+  background: #edf4ef;
+}
+
+#stocktakesHistory button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #245b45;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#stocktakesHistory button:hover {
+  background: #183f31;
+}
+
+/* تفاصيل مراجعة الجرد */
+
+#stocktakeReviewPanel {
+  margin-top: 22px;
+}
+
+#stocktakeReviewInfo {
+  background: #f5f8f5;
+  border: 1px solid #e0e9e2;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 15px 0;
+  line-height: 2;
+}
+
+table:has(#stocktakeReviewItems) { min-width: 950px; }
+
+#stocktakeReviewItems th,
+#stocktakeReviewItems td {
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid #e5eae6;
+  white-space: nowrap;
+}
+
+#stocktakeReviewItems th {
+  background: #245b45;
+  color: white;
+}
+
+#stocktakeReviewItems tr:nth-child(even) {
+  background: #f7faf7;
+}
+
+#stocktakeReviewItems tr:hover {
+  background: #edf4ef;
+}
+
+#approveStocktake {
+  margin-top: 18px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background: #245b45;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#closeStocktakeReview {
+  margin-top: 18px;
+  margin-right: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+
+/* ألوان حالات المخزون في تقرير الأصناف */
+#lowStockResults .low-stock-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+#lowStockResults .low-stock-legend-item {
+  display: inline-block;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1px solid transparent;
+}
+#lowStockResults .low-stock-legend-red {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+#lowStockResults .low-stock-legend-yellow {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+#lowStockResults .low-stock-legend-green {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+#lowStockResults .low-stock-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+#lowStockResults .low-stock-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  text-align: right;
+}
+#lowStockResults .low-stock-table th,
+#lowStockResults .low-stock-table td {
+  padding: 12px 10px;
+  border: 1px solid #e5e7eb;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#lowStockResults .low-stock-table th {
+  background: #245b45;
+  color: #fff;
+}
+#lowStockResults .low-stock-table tbody tr.low-stock-row-red > td {
+  background: #fee2e2 !important;
+  color: #7f1d1d;
+}
+#lowStockResults .low-stock-table tbody tr.low-stock-row-yellow > td {
+  background: #fef3c7 !important;
+  color: #78350f;
+}
+#lowStockResults .low-stock-table tbody tr.low-stock-row-green > td {
+  background: #dcfce7 !important;
+  color: #14532d;
+}
+#lowStockResults .low-stock-table tbody tr:hover > td {
+  filter: brightness(0.97);
+}
+#lowStockResults .low-stock-table td.low-stock-status-ok {
+  font-weight: bold;
+}
+#lowStockResults .low-stock-table td.low-stock-status-no {
+  font-weight: bold;
+  color: #991b1b;
+}
+#lowStockResults .low-stock-table td.low-stock-status-label {
+  font-weight: bold;
+}
+@media (max-width: 600px) {
+  #lowStockResults .low-stock-legend {
+    flex-direction: column;
+  }
+}
+
+
+
+.low-stock-dashboard-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.low-stock-dashboard-card .transfer-button{margin-top:4px}
+.dashboard-branch-card{background:#fff;border:1px solid #e2e8e3;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.dashboard-branch-card strong{color:#245b45}
+.dashboard-stocktake-meta{font-size:.9em;color:#52635a;line-height:1.7}
+.low-stock-table-wrap{width:100%;overflow-x:auto}
+.low-stock-table{width:100%;border-collapse:collapse;min-width:760px}
+.low-stock-table th,.low-stock-table td{padding:10px;border:1px solid #e1e7e2;text-align:right;white-space:nowrap}
+.low-stock-table th{background:#e9f2ec;color:#183f31}
+.low-stock-status-ok{color:#187044;font-weight:700}
+.low-stock-status-no{color:#b42318;font-weight:700}
+.low-stock-empty{padding:16px;background:#e9f2ec;border-radius:8px;color:#245b45}
+@media(max-width:600px){.low-stock-dashboard-card .transfer-button{width:100%}.dashboard-branch-card{font-size:.92em}}
+
+/* Unified responsive layout */
+[hidden] { display: none !important; }
+.stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.panel,.stat-card,.form-group,.app-page { min-width:0; max-width:100%; }
+.panel { overflow-wrap:anywhere; }
+.panel table { width:100%; border-collapse:collapse; }
+.panel table th,.panel table td { padding:10px; border-bottom:1px solid #e5eae6; }
+.panel table th { background:var(--green); color:white; }
+.panel > div[style*="overflow-x"], .panel div[style*="overflow-x"] { max-width:100%; }
+button { font-family:inherit; cursor:pointer; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+#closeStocktakeReview,#refreshStocktakes { border:1px solid #cbd8cf; background:white; color:var(--green); border-radius:8px; padding:10px 16px; }
+.branch-stock-details { overflow-x:auto; }
+@media(max-width:900px) { .stats {grid-template-columns:repeat(2,minmax(0,1fr));} .sidebar{width:200px;} .content{padding:20px;} }
+@media(max-width:600px) { .stats {grid-template-columns:1fr;} .sidebar{width:100%;} .content{padding:14px;} .page-heading{flex-wrap:wrap;} .topbar{height:auto;min-height:76px;gap:8px;padding:12px;} .user-info{padding:8px;font-size:12px;} .brand small{font-size:11px;} #loginSection,#resetPasswordSection{width:calc(100% - 28px);} }
+
+/* المشتريات */
+.purchase-grid,.purchase-item{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}.purchase-item{border:1px solid #d9e3dc;border-radius:10px;padding:12px;margin:12px 0;background:#f7faf8}.purchase-item input:not([type=checkbox]),.purchase-item select,.purchase-grid input,.purchase-grid select{width:100%;min-width:0}.purchase-check{display:flex;gap:6px;align-items:center}.purchase-actions{display:flex;flex-wrap:wrap;gap:8px}.purchase-scroll{overflow-x:auto;max-width:100%;margin-top:12px}.purchase-scroll table{width:100%;min-width:620px;border-collapse:collapse}.purchase-scroll td,.purchase-scroll th{padding:10px;border-bottom:1px solid #dce5df;text-align:right}.purchase-scroll th{background:#245b45;color:white}.purchase-scroll button,#purchasePage button,#supplierPage button{cursor:pointer;border:0;border-radius:7px;padding:9px 13px;background:#245b45;color:white}.pur-last{font-size:12px;color:#476252}.content{min-width:0}@media(max-width:600px){.purchase-grid,.purchase-item{grid-template-columns:1fr}}
+#advancedReportsPage [hidden]{display:none!important}#advTable td{overflow-wrap:anywhere;max-width:420px;white-space:normal}#advSummary,#advContext{line-height:1.8}#advForm button{margin:4px}#advTable{overflow-x:auto}
+
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.dash-metric{border:1px solid #d8e4dd;border-radius:12px;padding:14px;min-width:0}.dash-metric h2{overflow-wrap:anywhere;margin:8px 0;color:#245b45}.dash-filters{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.dash-filters label{display:flex;align-items:center;gap:6px}.dash-note{font-size:.85rem;opacity:.8}.dash-bar-row{margin:12px 0}.dash-track{height:12px;background:#e5ebe7;border-radius:8px;overflow:hidden;margin-top:5px}.dash-bar{height:100%;background:#245b45}.dash-bar.negative{background:#b42318}.dash-panel h3{margin-top:24px}.dash-panel #dashStatus{overflow-wrap:anywhere}
+
+.brand-logo{width:74px;height:66px;object-fit:contain;background:white;border-radius:8px}.login-logo{display:block;width:145px;height:auto;margin:0 auto 18px}.creator-credit{text-align:center;padding:18px 12px;color:var(--green-dark);background:white;border-top:1px solid #e5dfd0;font-size:13px}.creator-signature{display:inline-block;font-family:"Aref Ruqaa","Traditional Arabic","Arabic Typesetting",serif;font-size:26px;font-style:italic;color:#8b622d;margin-inline-start:8px}.topbar{border-bottom:2px solid var(--gold)}@media(max-width:600px){.brand-logo{width:48px;height:48px}.brand h2{font-size:15px}.brand small{font-size:10px}.topbar{padding:8px 10px}.creator-signature{font-size:22px}}
+
+.management-tools{display:grid;gap:12px;background:#fff;border:1px solid #e2e6df;border-radius:12px;padding:14px;margin-bottom:16px;min-width:0}.management-tools label{display:block;font-weight:700;color:#245b45;margin-bottom:6px}.management-search{display:flex;gap:8px;flex-wrap:wrap}.management-search input{flex:1;min-width:120px;max-width:100%;padding:10px;border:1px solid #bfcfc4;border-radius:8px}.management-tools button{border:1px solid #c9d7cc;background:#f6faf7;color:#245b45;border-radius:7px;padding:9px 12px;cursor:pointer;text-align:right;overflow-wrap:anywhere}.management-tools summary{cursor:pointer;font-weight:700;color:#245b45}.management-tools #managementAlertList,.management-tools #globalSearchResults{display:grid;gap:7px;margin-top:10px}.management-tools #globalSearchResults[hidden]{display:none}.management-tools [data-level=attention]{border-inline-start:4px solid #b56a16}.management-tools #managementAlertRefresh{margin-top:8px}.management-tools h4{margin:8px 0 0;color:#245b45}.management-tools button:focus-visible,.management-tools input:focus-visible{outline:2px solid #946b32;outline-offset:2px}@media(max-width:600px){.management-tools{padding:10px}.management-search input{flex-basis:100%}.management-tools button{min-height:44px}.content{max-width:100%;min-width:0}.purchase-scroll{overscroll-behavior-inline:contain}.dash-grid{grid-template-columns:1fr!important}}
+#extraForm label,#extraCompany{display:block}#extraForm input,#extraForm select{width:100%;min-width:0}#extraOutput{margin-top:12px;overflow:auto}#extraOutput td{white-space:normal}#extraForm .form-grid{gap:12px}@media(max-width:650px){#extraForm .form-grid{grid-template-columns:1fr}#extraOutput{max-width:100%}}
+.archive-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;border-bottom:1px solid #ddd;flex-wrap:wrap}
+body[data-role="accountant"] #branchArchiveList {display:none!important}dialog{border:1px solid #bfcfc4;border-radius:12px;padding:20px;max-width:90vw}dialog form{display:grid;gap:12px}dialog input{display:block;max-width:100%}
