@@ -373,6 +373,18 @@
         </form>
       </section>
 
+      <section class="panel" id="oiPanel">
+        <h2>استيراد أرصدة أول المدة من Excel</h2>
+        <p>اختر الفرع والتاريخ من النموذج أعلاه. راجع المطابقة والكميات قبل الحفظ.</p>
+        <button type="button" id="oiTemplate">تحميل نموذج Excel</button>
+        <input type="file" id="oiFile" accept=".xlsx,.xls" />
+        <button type="button" id="oiPreview">معاينة الملف</button>
+        <div style="margin:12px 0"><label>طريقة التعامل مع الأرصدة السابقة</label>
+        <select id="oiMode"><option value="skip">تجاهل المسجل سابقاً</option><option value="replace">استبدال</option><option value="add">إضافة</option></select>
+        <button type="button" id="oiAll">تحديد المطابق</button><button type="button" id="oiNone">إلغاء التحديد</button></div>
+        <div id="oiRows" style="overflow-x:auto"></div>
+        <p id="oiStatus" role="status"></p><button type="button" id="oiSave" disabled>اعتماد الأرصدة المحددة</button>
+      </section>
       <section class="panel">
         <h2>الأرصدة المسجلة</h2>
 
