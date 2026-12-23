@@ -510,6 +510,13 @@
           <p id="transferMessage" role="status"></p>
         </form>
       </section>
+      <section class="panel" id="tiPanel">
+        <h2>استيراد التحويلات من Excel</h2>
+        <p>حدد المصدر والمستلم الافتراضيين؛ بيانات الصف تتغلب على الاختيارات الافتراضية. لا يتم اعتماد أي صف إذا وجد خطأ.</p>
+        <div class="form-grid"><label>المصدر الافتراضي<select id="tiFrom"></select></label><label>المستلم الافتراضي<select id="tiTo"></select></label><label>ملف Excel<input id="tiFile" type="file" accept=".xlsx,.xls"></label></div>
+        <button type="button" id="tiTemplate">تحميل النموذج</button> <button type="button" id="tiPreview">معاينة الملف</button> <button type="button" id="tiSave" disabled>اعتماد جميع التحويلات</button>
+        <p id="tiStatus" role="status"></p><div id="tiRows" style="overflow:auto"></div>
+      </section>
     </section>
 
 <!-- المبيعات -->
