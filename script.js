@@ -5,7 +5,9 @@ import * as XLSX from 'https://esm.sh/xlsx@0.18.5';
 const SUPABASE_URL = 'https://qiedgoxfzwnxqeaawjny.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ga-MJXe-NKojk0OtEK8cnw_-MXnkDCp';
 
-import { installOperations } from './operations.js?v=20261230-3';
+import { installOperations } from './operations.js?v=20261230-4';
+import { installMaterialsAssets } from './materials-assets.js?v=20261230-4';
+import { parseProductRows, isMaterial } from './product-import.js?v=20261230-4';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 let carfoodUnits=[];
 async function fetchAll(make,size=500){
@@ -2770,114 +2772,13 @@ if (previewProductsExcel) {
       const workbook = XLSX.read(buffer, { type: 'array' });
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
 
-      const rows = XLSX.utils.sheet_to_json(sheet, {
-        header: [
-          'كود الصنف',
-          'الباركود',
-          'اسم الصنف',
-          'التصنيف',
-          'الوحدة الأساسية',
-          'تكلفة الوحدة',
-          'سعر البيع',
-          'حد إعادة الطلب'
-        ],
-        range: 0,
-        defval: '',
-        raw: false
-      });
-
-      if (rows.length === 0) {
-        productsExcelMessage.textContent = 'الملف لا يحتوي على أصناف.';
-        return;
-      }
-
-      const existingCodes = new Set(
-        allProducts.map(p => String(p.code).trim())
-      );
-
-      const existingBarcodes = new Set(
-        allProducts
-          .map(p => String(p.barcode || '').trim())
-          .filter(Boolean)
-      );
-
-      const newCodes = new Set();
-      const newBarcodes = new Set();
-      const errors = [];
-
-      rows.forEach((row, index) => {
-        const product = {
-          code: String(row['كود الصنف'] || '').trim(),
-          barcode: String(row['الباركود'] || '').trim() || null,
-          name: String(row['اسم الصنف'] || '').trim(),
-          category: String(row['التصنيف'] || '').trim() || null,
-          base_unit: String(row['الوحدة الأساسية'] || '').trim(),
-          cost: Number(row['تكلفة الوحدة']),
-          selling_price: Number(row['سعر البيع']),
-          reorder_level: Number(row['حد إعادة الطلب']),
-          active: true
-        };
-
-        const rowErrors = [];
-
-        if (!product.code) rowErrors.push('كود الصنف مطلوب');
-        if (!product.name) rowErrors.push('اسم الصنف مطلوب');
-        if (!product.base_unit) rowErrors.push('الوحدة الأساسية مطلوبة');
-
-        if (
-          row['تكلفة الوحدة'] === '' ||
-          !Number.isFinite(product.cost) ||
-          product.cost < 0
-        ) {
-          rowErrors.push('التكلفة غير صحيحة');
-        }
-
-        if (
-          row['سعر البيع'] === '' ||
-          !Number.isFinite(product.selling_price) ||
-          product.selling_price < 0
-        ) {
-          rowErrors.push('سعر البيع غير صحيح');
-        }
-
-        if (
-          row['حد إعادة الطلب'] !== '' &&
-          (!Number.isFinite(product.reorder_level) ||
-            product.reorder_level < 0)
-        ) {
-          rowErrors.push('حد إعادة الطلب غير صحيح');
-        }
-
-        if (existingCodes.has(product.code) || newCodes.has(product.code)) {
-          rowErrors.push('كود الصنف مكرر');
-        }
-
-        if (
-          product.barcode &&
-          (existingBarcodes.has(product.barcode) ||
-            newBarcodes.has(product.barcode))
-        ) {
-          rowErrors.push('الباركود مكرر');
-        }
-
-        if (rowErrors.length > 0) {
-          errors.push({
-            row: index + 2,
-            name: product.name || 'بدون اسم',
-            errors: rowErrors.join(' - ')
-          });
-          return;
-        }
-
-        newCodes.add(product.code);
-
-        if (product.barcode) {
-          newBarcodes.add(product.barcode);
-        }
-
-        excelProductsData.push(product);
-      });
-
+      const rows = XLSX.utils.sheet_to_json(sheet, {header:1,defval:'',raw:false,blankrows:true});
+      await refreshCarfoodUnits();
+      const parsed = parseProductRows(rows,allProducts,carfoodUnits);
+      const errors = parsed.errors;
+      excelProductsData = parsed.products;
+      productsExcelPreview.appendChild(document.createElement('div'));
+      purTable(productsExcelPreview.lastElementChild,['الصف','الكود','الصنف','التصنيف','الوحدة الأساسية','التكلفة','سعر البيع','ملاحظة'],parsed.preview.map(r=>[r.row,r.code,r.name,r.category,r.base_unit,r.cost,r.selling_price,r.note]));
       const summary = document.createElement('p');
       summary.textContent =
         `عدد الأصناف السليمة: ${excelProductsData.length} — عدد الصفوف التي بها أخطاء: ${errors.length}`;
@@ -2905,7 +2806,7 @@ if (previewProductsExcel) {
         productsExcelPreview.appendChild(table);
       }
 
-      if (excelProductsData.length > 0) {
+      if (excelProductsData.length > 0 && errors.length === 0) {
         importProductsExcel.hidden = false;
       } else {
         productsExcelMessage.textContent =
@@ -2935,15 +2836,13 @@ if (importProductsExcel) {
     productsExcelMessage.textContent = '';
 
     try {
-      const { data, error } = await supabase
-        .from('products')
-        .insert(excelProductsData)
-        .select();
+      if(!confirm('تأكيد استيراد '+excelProductsData.length+' صنف بالوحدات والأسعار المعروضة؟'))return;
+      const { data, error } = await supabase.rpc('import_products_v4',{p_products:excelProductsData});
 
       if (error) throw error;
 
       productsExcelMessage.textContent =
-        `تم استيراد ${data.length} صنف بنجاح.`;
+        `تم استيراد ${data.imported} صنف بنجاح.`;
 
       excelProductsData = [];
       productsExcelFile.value = '';
@@ -3249,14 +3148,14 @@ if (salesReviewButton) {
 
       const { data: products, error } = await supabase
         .from('products')
-        .select('id, name, base_unit')
+        .select('id, name, base_unit, category')
         .eq('active', true);
 
       if (error) throw error;
 
       await refreshCarfoodUnits();
       const productMap = new Map();
-      (products || []).forEach(product => {
+      (products || []).filter(product=>!isMaterial(product.category)).forEach(product => {
         for(const u of unitsFor(product)){
           const key=normalizeSalesText(product.name)+'|'+normalizeSalesText(u.unit);
           if(!productMap.has(key))productMap.set(key,[]);
@@ -3675,7 +3574,7 @@ function advFields(){const t=adv('advType').value;adv('advBranchGroup').hidden=[
 async function advInit(){advFields();try{const [b,p]=await Promise.all([supabase.from('branches').select('id,name').order('name'),supabase.from('products').select('id,name,code,base_unit').order('name')]);if(b.error)throw b.error;if(p.error)throw p.error;adv('advBranch').replaceChildren(new Option('كل المواقع',''),...b.data.map(x=>new Option(x.name,x.id)));adv('advProduct').replaceChildren(new Option('اختر الصنف',''),...p.data.map(x=>new Option(`${x.name} (${x.base_unit}) — ${x.code}`,x.id)));}catch(e){adv('advMessage').textContent=e.message;}}
 async function advRun(){advClear();const version=advVersion;const t=adv('advType').value,b=adv('advBranch').value||null,p=adv('advProduct').value||null,f=adv('advFrom').value||null,d=adv('advTo').value||null;const dates={p_date_from:f,p_date_to:d};adv('advRun').disabled=true;adv('advMessage').textContent='جاري التحميل...';try{if(t!=='valuation'&&f&&d&&f>d)throw Error('الفترة غير صحيحة');if(t==='movement'&&(!b||!p))throw Error('اختر الموقع والصنف');const calls={movement:['get_product_movements',{p_branch_id:b,p_product_id:p,p_date_from:null,p_date_to:d}],valuation:['get_inventory_valuation',{p_branch_id:b}],sales:['get_sales_report',{p_branch_id:b,...dates}],performance:['get_branch_performance',dates],audit:['get_activity_log',{p_module:adv('advModule').value||null,...dates,p_limit:100,p_offset:advOffset}]};let data=await purRpc(...calls[t]);if(version!==advVersion)return;data=data||[];let summary='';const sum=k=>data.reduce((a,x)=>a+Number(x[k]||0),0);let h,r;
 if(t==='movement'){const opening=data.filter(x=>f&&(!x.movement_date||x.movement_date<f));const start=opening.length?Number(opening.at(-1).running_balance):0;data=data.filter(x=>!f||(x.movement_date&&x.movement_date>=f));h=['التاريخ','الحركة','المرجع','الطرف','الوارد','الصادر','الرصيد','ملاحظات'];r=data.map(x=>[x.movement_date,x.movement_type,x.reference,x.related_party,advNum(x.quantity_in),advNum(x.quantity_out),advNum(x.running_balance),x.notes]);summary=`رصيد بداية الفترة: ${advFmt(start)} | الوارد: ${advFmt(sum('quantity_in'))} | الصادر: ${advFmt(sum('quantity_out'))} | رصيد النهاية: ${advFmt(data.length?data.at(-1).running_balance:start)}. المبيعات محسوبة بتاريخ نهاية التقرير المستورد؛ الترتيب داخل اليوم تقديري.`;}
-if(t==='valuation'){h=['الموقع','الكود','الصنف','الوحدة','الكمية','تكلفة الوحدة','سعر البيع','قيمة التكلفة','قيمة البيع','الفرق المتوقع'];r=data.map(x=>[x.branch_name,x.product_code,x.product_name,x.base_unit,...['quantity','unit_cost','selling_price','total_cost','total_selling_value','expected_profit'].map(k=>advNum(x[k]))]);summary='تقييم تقديري بالأسعار الحالية، وليس متوسط تكلفة أو FIFO. '+['total_cost','total_selling_value','expected_profit'].map((k,i)=>['التكلفة','قيمة البيع','الفرق المتوقع'][i]+': '+(data.some(x=>x[k]==null)?'غير مكتمل':advFmt(sum(k)))+' ر.س').join(' | ');}
+if(t==='valuation'){h=['الموقع','الكود','الصنف','الوحدة','الكمية','تكلفة الوحدة','سعر البيع','قيمة التكلفة','قيمة البيع','الفرق المتوقع'];r=data.map(x=>[x.branch_name,x.product_code,x.product_name,x.base_unit,...['quantity','unit_cost','selling_price','total_cost','total_selling_value','expected_profit'].map(k=>advNum(x[k]))]);summary='تقييم الأصناف التجارية والخام فقط بالأسعار الحالية، وليس متوسط تكلفة أو FIFO. تقييم مواد التغليف منفصل. '+['total_cost','total_selling_value','expected_profit'].map((k,i)=>['التكلفة','قيمة البيع','الفرق المتوقع'][i]+': '+(data.some(x=>x[k]==null)?'غير مكتمل':advFmt(sum(k)))+' ر.س').join(' | ');}
 if(t==='sales'){h=['الموقع','الكود','الصنف','الوحدة','المباع','المرتجع','صافي الكمية','المبيعات','قيمة المرتجعات','الصافي'];r=data.map(x=>[x.branch_name,x.product_code,x.product_name,x.base_unit,...['sold_quantity','returned_quantity','net_quantity','gross_sales','returns_amount','net_sales'].map(k=>advNum(x[k]))]);summary=`المبيعات: ${advFmt(sum('gross_sales'))} | المرتجعات: ${advFmt(sum('returns_amount'))} | الصافي: ${advFmt(sum('net_sales'))} ر.س`;}
 if(t==='performance'){h=['الترتيب','الفرع','عدد الأصناف','المبيعات','المرتجعات','الصافي','النسبة %'];r=data.map(x=>[advNum(x.branch_rank),x.branch_name,...['products_count','gross_sales','returns_amount','net_sales','sales_percentage'].map(k=>advNum(x[k]))]);summary=`صافي مبيعات الفروع النشطة: ${advFmt(sum('net_sales'))} ر.س (بدون المستودع).`;}
 if(t==='audit'){h=['التاريخ والوقت','القسم','العملية','المرجع','المستخدم','قبل','بعد'];r=data.map(x=>[new Date(x.created_at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',calendar:'gregory'}),x.module,x.action,x.reference,x.username,x.before_data==null?'':JSON.stringify(x.before_data),x.after_data==null?'':JSON.stringify(x.after_data)]);summary=`السجلات ${data.length?advOffset+1:0}–${advOffset+data.length}؛ التصدير للصفحة الحالية فقط.`;adv('advPrev').hidden=advOffset===0;adv('advNext').hidden=data.length<100;}
@@ -3775,7 +3674,7 @@ async function loadBranchArchive(){
 }
 
 function isFinancialRole(){return ['admin','accountant'].includes(currentRole);}
-function allowedPage(id){if(currentRole==='admin')return id!=='operationalPage';if(currentRole==='accountant')return ['homePage','productsPage','branchesPage','movementPage','purchasePage','supplierPage','salesPage','countPage','advancedReportsPage','lowStockPage','unitsPage','manufacturingPage'].includes(id);return id==='operationalPage';}
+function allowedPage(id){if(currentRole==='admin')return id!=='operationalPage';if(currentRole==='accountant')return ['homePage','productsPage','branchesPage','movementPage','purchasePage','supplierPage','salesPage','countPage','advancedReportsPage','lowStockPage','unitsPage','manufacturingPage','materialsPage','assetsPage'].includes(id);return id==='operationalPage';}
 function applyRole(){document.body.dataset.role=currentRole;for(const a of pageLinks)a.hidden=!allowedPage(a.dataset.page);document.querySelector('.management-tools').hidden=!isFinancialRole();for(const a of document.querySelectorAll('.sidebar a:not([data-page])'))a.hidden=currentRole!=='admin';showPage(isFinancialRole()?'homePage':'operationalPage');}
 const roleNames={admin:'مدير',accountant:'محاسب',warehouse_manager:'أمين المستودع',employee:'موظف'};
 function roleOptions(select,value){select.replaceChildren(...Object.entries(roleNames).map(([k,v])=>new Option(v,k)));select.value=value;}
@@ -3855,3 +3754,4 @@ function requestNewPassword(){return new Promise(resolve=>{const d=document.crea
 }
 
 installOperations(supabase,fetchAll,async()=>{await refreshCarfoodUnits();await loadProducts();});
+installMaterialsAssets(supabase,fetchAll,async()=>{await loadProducts();});

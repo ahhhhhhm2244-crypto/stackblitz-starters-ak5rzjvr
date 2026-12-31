@@ -13,3 +13,7 @@
 .ops-actions button{white-space:nowrap}
 #manufacturingPage h1,#purchasesPage h1,#unitsPage h1{color:var(--green-dark);margin:0 0 10px}
 @media(max-width:600px){.ops-grid{grid-template-columns:1fr}.ops-table table{font-size:13px}}
+#materialsPage h1,#assetsPage h1{color:var(--green-dark);margin:0 0 12px}
+#materialsPage [hidden],#assetsPage [hidden]{display:none!important}
+.v4-bad,.v4-ok{font-weight:700;border-radius:6px;padding:4px 7px;white-space:nowrap}
+.v4-bad{color:#a33622;background:#fceae5}.v4-ok{color:#276344;background:#e5f4e9}

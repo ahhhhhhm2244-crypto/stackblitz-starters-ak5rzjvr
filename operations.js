@@ -1,3 +1,4 @@
+import {isMaterial} from './product-import.js?v=20261230-4';
 const el=(tag,text='',attrs={})=>{const x=document.createElement(tag);if(text)x.textContent=text;Object.assign(x,attrs);return x;};
 const panel=(title,...children)=>{const x=el('section','',{className:'panel ops-panel'});x.append(el('h2',title),...children);return x;};
 const label=(title,control)=>{const x=el('label','',{className:'ops-field'});x.append(el('span',title),control);return x;};
@@ -22,7 +23,7 @@ export function installOperations(db,fetchAll,onProductsChanged) {
  const product=id=>products.find(p=>String(p.id)===String(id));
  const branch=id=>branches.find(b=>String(b.id)===String(id))?.name||id;
  const supp=id=>suppliers.find(b=>String(b.id)===String(id))?.name||id;
- const pSelect=()=>select(products.filter(p=>p.active).map(p=>[p.id,productLabel(p)]));
+ const pSelect=(foodOnly=false)=>select(products.filter(p=>p.active&&(!foodOnly||!isMaterial(p.category))).map(p=>[p.id,productLabel(p)]));
  const bSelect=()=>select(branches.filter(b=>b.active).map(b=>[b.id,b.name]));
  const unitOptions=(p)=>p?[{unit:p.base_unit,factor:1,selling_price:p.selling_price},...units.filter(u=>String(u.product_id)===String(p.id))]:[];
  const fac=(p,u)=>Number(unitOptions(p).find(z=>z.unit===u)?.factor||0);
@@ -31,7 +32,7 @@ export function installOperations(db,fetchAll,onProductsChanged) {
  function itemEditor(container,purchase=false) {
    const rows=[];
    function add(initial={}) {
-     const box=el('div','',{className:'ops-line'}), p=pSelect(), u=select([]), q=num(initial.entered_quantity??initial.quantity??''), c=num(initial.unit_cost??'','0.01'), sp=num(initial.selling_price_at_purchase??'','0.01'), change=input('checkbox','',{checked:!!initial.update_default_selling_price}), calc=el('small');
+     const box=el('div','',{className:'ops-line'}), p=pSelect(!purchase), u=select([]), q=num(initial.entered_quantity??initial.quantity??''), c=num(initial.unit_cost??'','0.01'), sp=num(initial.selling_price_at_purchase??'','0.01'), change=input('checkbox','',{checked:!!initial.update_default_selling_price}), calc=el('small');
      const fill=()=>{const pp=product(p.value);u.replaceChildren(...unitOptions(pp).map(z=>el('option',z.unit+' × '+z.factor,{value:z.unit})));if(purchase&&pp){c.value=pp.cost??0;sp.value=pp.selling_price??0;}preview();};
      const preview=()=>{const pp=product(p.value),base=Number(q.value||0)*fac(pp,u.value),kg=base*Number(pp?.kg_per_base||0);calc.textContent=pp?qty(base)+' '+pp.base_unit+(pp.kg_per_base?' | '+qty(kg)+' كجم':' | الوزن غير محدد')+(purchase?' | '+money(base*Number(c.value||0)):''):'';};
      p.addEventListener('change',fill);[q,u,c].forEach(x=>x.addEventListener('input',preview));
@@ -59,7 +60,7 @@ export function installOperations(db,fetchAll,onProductsChanged) {
    const newCode=input(),newName=input(),newUnit=input('text','كيلو'),newWeight=num('1','0.000001'),newBarcode=input(),newCost=num('0','0.01'),newPrice=num('0','0.01');
    const create=button('إنشاء الصنف الناتج',async()=>{
      const data={code:req(newCode,'الكود مطلوب'),name:req(newName,'اسم الصنف مطلوب'),base_unit:req(newUnit,'الوحدة الأساسية مطلوبة'),kg_per_base:n(newWeight,0.000001),barcode:newBarcode.value.trim()||null,cost:n(newCost),selling_price:n(newPrice),reorder_level:0,active:true};
-     const r=await db.from('products').insert(data);if(r.error)throw r.error;await load();await onProductsChanged();msg.textContent='تم إنشاء الصنف برصيد صفر. أضفه في دفعة الاستلام.'; if(!receive.hidden&&activeOrder){receive.querySelectorAll('select[data-output-product]').forEach(sel=>{const v=sel.value;sel.replaceChildren(...pSelect().children);sel.value=v;});}
+     const r=await db.from('products').insert(data);if(r.error)throw r.error;await load();await onProductsChanged();msg.textContent='تم إنشاء الصنف برصيد صفر. أضفه في دفعة الاستلام.'; if(!receive.hidden&&activeOrder){receive.querySelectorAll('select[data-output-product]').forEach(sel=>{const v=sel.value;sel.replaceChildren(...pSelect(true).children);sel.value=v;});}
    },msg);
    let activeOrder=null;
    async function list(){

@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>كارفود للتمور | نظام إدارة المخزون</title>
   <link rel="stylesheet" href="styles.css?v=20261210-9" />
-  <script type="module" src="script.js?v=20261230-3"></script>
-  <link rel="stylesheet" href="operations.css?v=20261230-3">
+  <script type="module" src="script.js?v=20261230-4"></script>
+  <link rel="stylesheet" href="operations.css?v=20261230-4">
 
 
 
@@ -69,6 +69,8 @@
     <a href="#" data-page="movementPage">🔄 حركة المخزون</a>
     <a href="#" data-page="unitsPage">⚖️ الوحدات والأوزان</a>
     <a href="#" data-page="manufacturingPage">🏭 التصنيع والفرز</a>
+    <a href="#" data-page="materialsPage">📦 التغليف والدعاية</a>
+    <a href="#" data-page="assetsPage">🧰 الأصول والعُهد</a>
     <a href="#" data-page="purchasePage">📥 المشتريات</a>
     <a href="#" data-page="supplierPage">🚚 الموردون</a>
     <a href="#" data-page="salesPage">🛒 المبيعات</a>
@@ -220,7 +222,8 @@
 
             <div class="form-group">
               <label for="productCategory">التصنيف</label>
-              <input id="productCategory" type="text" />
+              <input id="productCategory" type="text" list="productCategoryOptions" />
+              <datalist id="productCategoryOptions"><option value="تمر"><option value="تمر خام"><option value="تغليف"><option value="دعاية"></datalist>
             </div>
 
             <div class="form-group">
@@ -257,7 +260,7 @@
         <!-- استيراد الأصناف من Excel -->
         <section class="panel">
           <h2>📥 إضافة الأصناف من Excel</h2>
-          <p>ارفع ملف Excel يحتوي على بيانات الأصناف لإضافتها دفعة واحدة.</p>
+          <p>ارفع نفس ملف Excel الحالي. يدعم الأعمدة الثمانية القديمة والتسعة الحالية، بما فيها «الوحدة = كم». تصنيف تغليف أو دعاية يحدد المواد الاستهلاكية. راجع الأسعار والوحدة قبل الاعتماد.</p>
 
           <div class="form-group">
             <label for="productsExcelFile">اختيار ملف Excel</label>
@@ -646,7 +649,7 @@
         id="copyStocktakeLink"
         class="transfer-button"
       >
-        📋 نسخ الرابط
+        📋 نسخ الرابط (يتيح نوعي الجرد)
       </button>
 
       <p>
@@ -892,6 +895,8 @@
     </section>
     <section class="app-page" id="unitsPage" hidden></section>
     <section class="app-page" id="manufacturingPage" hidden></section>
+    <section class="app-page" id="materialsPage" hidden></section>
+    <section class="app-page" id="assetsPage" hidden></section>
     <section class="app-page" id="purchasePage" hidden>
       <div class="page-heading"><div><h1>المشتريات</h1><p>استلام البضاعة وإدارة الفواتير</p></div></div>
       <section class="panel"><form id="purchaseForm"><h2 id="purchaseTitle">فاتورة جديدة</h2>
